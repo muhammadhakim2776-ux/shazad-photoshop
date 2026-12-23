@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shahzad Photoshop (شہزاد فوٹو شاپ) — KS Digital Services</title>
+  <style>
+    /* Design Tokens & Theme Support */
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111827;
+      --card: #162033;
+      --card-hover: #1e2c45;
+      --border: #26354d;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #8b5cf6;
+      --watermark-color: rgba(148, 163, 184, 0.055);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --font-sans: 'Segoe UI', Roboto, Inter, Arial, sans-serif;
+      --font-urdu: 'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Tahoma, 'Arial Unicode MS', sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --watermark-color: rgba(15, 23, 42, 0.045);
+      --shadow: 0 6px 20px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+    .rtl { direction: rtl; }
+
+    /* Diagonal Workspace Watermark */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      transition: opacity 0.2s ease;
+    }
+    .watermark-layer.hidden-wm { opacity: 0; }
+    .watermark-grid {
+      position: absolute;
+      inset: -40%;
+      width: 180%;
+      height: 180%;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-auto-rows: 170px;
+      transform: rotate(-28deg);
+      align-items: center;
+      justify-items: center;
+    }
+    .watermark-grid span {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--watermark-color);
+      white-space: nowrap;
+      user-select: none;
+      text-transform: uppercase;
+    }
+
+    .app-shell { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Topbar & Navigation */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+    }
+    .topbar-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #8b5cf6);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+      flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .brand-text p { font-size: 12px; color: var(--text-muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    nav.main-nav {
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      position: sticky;
+      top: 66px;
+      z-index: 35;
+    }
+    .nav-inner { max-width: 1440px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .nav-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--card); color: var(--text); }
+    .nav-btn.active { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3); }
+
+    /* Mobile Drawer */
+    .mobile-menu-btn { display: none; }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      z-index: 90;
+      display: none;
+    }
+    .drawer-backdrop.open { display: block; }
+    .mobile-drawer {
+      position: fixed;
+      top: 0;
+      left: -300px;
+      width: 280px;
+      max-width: 85vw;
+      height: 100vh;
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      z-index: 95;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: left 0.22s ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .mobile-drawer.open { left: 0; }
+
+    main.content { flex: 1; max-width: 1440px; width: 100%; margin: 0 auto; padding: 18px; }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .backup-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+    .backup-banner.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-hover);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.16s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #0f172a; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-lg { padding: 12px 18px; font-size: 14px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    label.field-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .form-group { margin-bottom: 12px; }
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+    /* Dashboard */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--kpi-accent, var(--primary)); }
+    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .kpi-value { font-size: 25px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+    .quick-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    /* Billing */
+    .billing-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: start; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 10px; }
+    .service-tile {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: inherit;
+    }
+    .service-tile:hover { border-color: var(--primary); background: var(--card-hover); transform: translateY(-2px); }
+    .service-tile .s-name { font-weight: 700; font-size: 13px; color: var(--text); }
+    .service-tile .s-price { font-weight: 800; font-size: 15px; color: var(--success); }
+
+    .cart-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+    .cart-qty { display: inline-flex; align-items: center; gap: 6px; }
+    .cart-qty button {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Tables */
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; font-size: 13px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-elev); color: var(--text-muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-paid { background: rgba(16, 185, 129, 0.16); color: #10b981; }
+    .badge-udhaar { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+    .badge-exp { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
+
+    /* CV Maker */
+    .cv-layout { display: grid; grid-template-columns: minmax(340px, 460px) 1fr; gap: 20px; align-items: start; direction: ltr; }
+    .cv-editor-panel { max-height: calc(100vh - 150px); overflow-y: auto; padding-right: 4px; }
+    .cv-preview-sticky { position: sticky; top: 124px; }
+    .template-gallery {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-elev);
+    }
+    .tpl-chip {
+      padding: 6px;
+      border-radius: 9px;
+      border: 2px solid transparent;
+      background: var(--card);
+      color: var(--text);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: 0.14s ease;
+      font-family: inherit;
+    }
+    .tpl-chip:hover { border-color: var(--text-muted); }
+    .tpl-mini { width: 100%; height: 34px; border-radius: 5px; background: #fff; border: 1px solid #cbd5e1; overflow: hidden; display: grid; }
+    .tpl-chip.active { border-color: var(--primary); background: var(--card-hover); box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25); }
+    .swatch-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .swatch-dot { width: 22px; height: 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,0.65); cursor: pointer; }
+    .photo-dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--bg-elev);
+      text-align: center;
+      cursor: pointer;
+      transition: 0.16s ease;
+    }
+    .photo-dropzone.dragover { border-color: var(--primary); background: rgba(59, 130, 246, 0.12); }
+
+    .sheet-viewport {
+      background: #cbd5e1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      overflow: auto;
+      max-height: calc(100vh - 210px);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .sheet-scaler { transform-origin: top center; transition: transform 0.16s ease; }
+    .cv-a4 {
+      width: 794px;
+      min-height: 1123px;
+      background: #fff;
+      color: #1e293b;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* ID & Passport */
+    .id-grid { display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    .a4-sheet-preview {
+      width: 794px;
+      min-height: 1123px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      display: grid;
+      gap: 14px;
+      align-content: start;
+      overflow: hidden;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .sheet-guides .id-slot,
+    .sheet-guides .passport-slot { border: 1.5px dashed #2563eb; }
+    .id-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; }
+    .id-slot {
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      aspect-ratio: 1.586 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .id-slot img { width: 100%; height: 100%; object-fit: cover; }
+    .passport-slot {
+      border: 1px dashed #94a3b8;
+      aspect-ratio: 35 / 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+    }
+    .passport-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    .toast-box { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; max-width: 90vw; }
+    .toast {
+      background: var(--bg-elev);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      animation: fadeIn 0.2s ease;
+    }
+
+    footer.app-footer {
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 14px 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    footer.app-footer a { color: var(--primary); text-decoration: none; font-weight: 700; }
+    footer.app-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 1024px) {
+      .billing-grid, .cv-layout, .id-grid { grid-template-columns: 1fr; }
+      .cv-editor-panel { max-height: none; overflow: visible; }
+      .cv-preview-sticky { position: static; }
+    }
+    @media (max-width: 768px) {
+      nav.main-nav { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      header.topbar { top: 0; }
+    }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      main.content { padding: 12px; }
+    }
+
+    /* Direct print fallback */
+    @media print {
+      header.topbar, nav.main-nav, .backup-banner, footer.app-footer, .toast-box, .modal-backdrop, .mobile-drawer, .drawer-backdrop { display: none !important; }
+      body { background: #fff; color: #000; }
+      .watermark-layer { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="watermark-layer" id="bg-watermark-layer" aria-hidden="true">
+    <div class="watermark-grid" id="bg-watermark-grid"></div>
+  </div>
+
+  <!-- Mobile Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" data-action="close-drawer"></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-label="Mobile Navigation">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <strong>Shahzad Photoshop</strong>
+      <button type="button" class="btn btn-sm btn-danger" data-action="close-drawer">✕</button>
+    </div>
+    <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="dashboard">📊 Dashboard</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="billing">🧾 Billing &amp; Rates</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="roznamcha">📒 Hisaab Kitaab</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="cv">📄 CV Maker (50)</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="idtool">🪪 ID &amp; Passport</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="utils">🧰 Utilities &amp; Backup</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:8px 0;" />
+    <button type="button" class="btn btn-sm" data-action="toggle-watermark">💧 Toggle Watermark</button>
+    <a class="btn btn-sm btn-success" href="https://wa.me/923277655240" target="_blank" rel="noopener">WhatsApp: 03277655240</a>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <button type="button" class="btn btn-sm mobile-menu-btn" data-action="open-drawer" aria-label="Menu">☰</button>
+          <div class="brand-logo">SP</div>
+          <div class="brand-text">
+            <h1 data-i18n="appTitle">Shahzad Photoshop (شہزاد فوٹو شاپ)</h1>
+            <p>Photostate, Composing &amp; CV Suite &bull; <strong>KS Digital Services</strong></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-sm" data-action="toggle-watermark" id="btn-wm-toggle">💧 Watermark: ON</button>
+          <button type="button" class="btn btn-sm" data-action="toggle-lang" id="btn-lang-toggle">🌐 اردو</button>
+          <button type="button" class="btn btn-sm" data-action="toggle-theme" id="btn-theme-toggle">☀️ Light Mode</button>
+          <a class="btn btn-sm btn-success" href="https://wa.me/923277655240" target="_blank" rel="noopener">WhatsApp: 03277655240</a>
+        </div>
+      </div>
+    </header>
+
+    <nav class="main-nav">
+      <div class="nav-inner" id="main-nav-inner">
+        <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="dashboard">📊 <span data-i18n="tabDashboard">Dashboard</span></button>
+        <button type="button" class="nav-btn" data-action="switch-tab" data-tab="billing">🧾 <span data-i18n="tabBilling">Billing &amp; Rates</span></button>
+        <button type="button" class="nav-btn" data-action="switch-tab" data-tab="roznamcha">📒 <span data-i18n="tabRoznamcha">Hisaab Kitaab</span></button>
+        <button type="button" class="nav-btn" data-action="switch-tab" data-tab="cv">📄 <span data-i18n="tabCV">CV Maker (50)</span></button>
+        <button type="button" class="nav-btn" data-action="switch-tab" data-tab="idtool">🪪 <span data-i18n="tabID">ID &amp; Passport</span></button>
+        <button type="button" class="nav-btn" data-action="switch-tab" data-tab="utils">🧰 <span data-i18n="tabUtils">Utilities &amp; Backup</span></button>
+      </div>
+    </nav>
+
+    <main class="content" id="main-content">
+      <div class="backup-banner" id="backup-banner">
+        <span id="backup-status-text">Backup reminder: Export a JSON backup at the end of each day so browser clears never erase Udhaar/Bills.</span>
+        <button type="button" class="btn btn-sm btn-warning" data-action="export-json">⬇️ Backup Now</button>
+      </div>
+
+      <!-- 1. DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section active">
+        <div class="kpi-grid">
+          <div class="kpi-card" style="--kpi-accent:#3b82f6">
+            <div class="kpi-label" data-i18n="kpiSales">Today's Sales (PKR)</div>
+            <div class="kpi-value" id="kpi-sales">Rs. 0</div>
+            <div class="kpi-sub">Paid + Udhaar billed today</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#8b5cf6">
+            <div class="kpi-label" data-i18n="kpiOrders">Total Orders</div>
+            <div class="kpi-value" id="kpi-orders">0</div>
+            <div class="kpi-sub">All saved bills</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#f59e0b">
+            <div class="kpi-label" data-i18n="kpiUdhaar">Pending Udhaar (Credit)</div>
+            <div class="kpi-value" id="kpi-udhaar">Rs. 0</div>
+            <div class="kpi-sub">Unpaid customer balance</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#ef4444">
+            <div class="kpi-label" data-i18n="kpiExpenses">Today's Expenses</div>
+            <div class="kpi-value" id="kpi-expenses">Rs. 0</div>
+            <div class="kpi-sub">Paper, toner, shop bills</div>
+          </div>
+          <div class="kpi-card" style="--kpi-accent:#10b981">
+            <div class="kpi-label" data-i18n="kpiProfit">Net Profit (Today)</div>
+            <div class="kpi-value" id="kpi-profit">Rs. 0</div>
+            <div class="kpi-sub">Today's Sales minus Expenses</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="card-title"><span data-i18n="quickActions">Quick Actions</span></div>
+          <div class="quick-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-action="switch-tab" data-tab="billing">🧾 New Bill / نیا بل</button>
+            <button type="button" class="btn btn-warning btn-lg" data-action="open-rate-modal">⚙️ Edit Rates / ریٹ تبدیل کریں</button>
+            <button type="button" class="btn btn-success btn-lg" data-action="switch-tab" data-tab="cv">📄 Open CV Maker (50 Templates)</button>
+            <button type="button" class="btn btn-lg" data-action="switch-tab" data-tab="idtool">🪪 ID Card / Passport Tool</button>
+            <button type="button" class="btn btn-lg" data-action="switch-tab" data-tab="roznamcha">📒 Open Roznamcha</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Recent Bills</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Date/Time</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th></tr>
+              </thead>
+              <tbody id="dashboard-recent-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BILLING & POS -->
+      <section id="tab-billing" class="tab-section">
+        <div class="billing-grid">
+          <div class="card">
+            <div class="card-title">
+              <span data-i18n="selectService">Services (Click to add to bill)</span>
+              <button type="button" class="btn btn-warning btn-sm" data-action="open-rate-modal">⚙️ Edit Rates / ریٹ تبدیل کریں</button>
+            </div>
+            <div class="services-grid" id="services-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span data-i18n="currentBill">Current Bill / Cart</span>
+              <button type="button" class="btn btn-danger btn-sm" data-action="clear-cart">Clear Cart</button>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Customer Name</label>
+                <input type="text" id="bill-customer" placeholder="Walk-in Customer" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Phone (optional)</label>
+                <input type="text" id="bill-phone" placeholder="03xx-xxxxxxx" />
+              </div>
+            </div>
+            <div id="cart-items-list" style="min-height:110px;max-height:260px;overflow-y:auto;margin-bottom:12px;"></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Discount (PKR)</label>
+                <input type="number" id="bill-discount" value="0" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="field-label">Payment Status</label>
+                <select id="bill-status">
+                  <option value="Paid">Paid / ادا شدہ</option>
+                  <option value="Udhaar">Udhaar / ادھار</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:12px;color:var(--text-muted);">Subtotal: <span id="bill-subtotal">Rs. 0</span></div>
+                <div style="font-size:18px;font-weight:800;">Total: <span id="bill-total" style="color:var(--success)">Rs. 0</span></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-success btn-lg" style="flex:1" data-action="save-bill">💾 Save Bill</button>
+              <button type="button" class="btn btn-primary btn-lg" style="flex:1" data-action="open-receipt-modal">🧾 Receipt &amp; Print</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ROZNAMCHA -->
+      <section id="tab-roznamcha" class="tab-section">
+        <div class="card">
+          <div class="card-title">
+            <span data-i18n="roznamchaTitle">Hisaab Kitaab / Roznamcha</span>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-success" data-action="export-csv">⬇️ Export CSV</button>
+              <button type="button" class="btn btn-sm btn-primary" data-action="print-report">🖨️ Print Daily Report</button>
+            </div>
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="pill-btn active" data-action="set-rfilter" data-rfilter="today">Today</button>
+            <button type="button" class="pill-btn" data-action="set-rfilter" data-rfilter="all">All Transactions</button>
+            <button type="button" class="pill-btn" data-action="set-rfilter" data-rfilter="udhaar">Udhaar Ledger</button>
+            <button type="button" class="pill-btn" data-action="set-rfilter" data-rfilter="expenses">Expenses</button>
+          </div>
+          <div id="expense-form-box" style="display:none;margin-bottom:16px;padding:14px;background:var(--bg-elev);border:1px solid var(--border);border-radius:12px;">
+            <div class="form-row" style="grid-template-columns:2fr 1fr auto;align-items:end;">
+              <div class="form-group" style="margin:0;">
+                <label class="field-label">Expense Description (e.g. A4 Rim, Toner)</label>
+                <input type="text" id="exp-title" placeholder="Paper bundle / electricity" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="field-label">Amount (PKR)</label>
+                <input type="number" id="exp-amount" min="1" placeholder="500" />
+              </div>
+              <button type="button" class="btn btn-danger" data-action="add-expense">+ Add Expense</button>
+            </div>
+          </div>
+          <div id="roznamcha-summary" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px;font-weight:700;font-size:13.5px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead id="roznamcha-thead"></thead>
+              <tbody id="roznamcha-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CV MAKER -->
+      <section id="tab-cv" class="tab-section">
+        <div class="cv-layout">
+          <div class="card cv-editor-panel">
+            <div class="card-title">
+              <span>CV Editor &amp; 50 Templates</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-sm btn-primary" data-action="load-sample-cv">Load Sample</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="clear-cv">Clear</button>
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="cv-watermark-toggle" style="width:auto;" checked />
+              Show subtle "KS Digital Services" credit on CV
+            </label>
+
+            <div class="form-group">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+                <label class="field-label" style="margin:0;">50 Design Templates (T01–T50)</label>
+                <span id="cv-tpl-count" style="font-size:11px;color:var(--text-muted);">50 / 50</span>
+              </div>
+              <div class="form-row" style="margin-bottom:6px;">
+                <input type="text" id="cv-tpl-search" placeholder="Search (T12, RTL, Sidebar)" />
+                <select id="cv-tpl-cat">
+                  <option value="all">All Categories</option>
+                  <option value="Sidebar">Sidebar</option>
+                  <option value="Executive">Executive</option>
+                  <option value="Modern">Modern</option>
+                  <option value="Creative">Creative</option>
+                  <option value="Minimal">Minimal</option>
+                  <option value="Academic">Academic</option>
+                  <option value="RTL">Urdu / RTL</option>
+                  <option value="Tech">Tech</option>
+                  <option value="Two-Column">Two-Column</option>
+                  <option value="Classic">Classic</option>
+                </select>
+              </div>
+              <div class="template-gallery" id="cv-template-gallery"></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="field-label">Accent Color</label>
+                <input type="color" id="cv-accent" value="#1e40af" style="height:38px;padding:2px;" />
+                <div class="swatch-row" id="cv-swatches"></div>
+              </div>
+              <div class="form-group">
+                <label class="field-label">Font Family</label>
+                <select id="cv-font">
+                  <option value="Inter, Arial, sans-serif">Modern Sans</option>
+                  <option value="'Segoe UI', Roboto, Arial, sans-serif">Clean UI Sans</option>
+                  <option value="Georgia, 'Times New Roman', serif">Classic Serif</option>
+                  <option value="ui-monospace, Consolas, monospace">Monospace (Tech)</option>
+                  <option value="'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Tahoma, sans-serif">Nastaliq (Urdu)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Font Scale: <span id="cv-fontsize-val">13</span>px</label>
+              <input type="range" id="cv-fontsize" min="11" max="17" value="13" />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">Profile Photo (Upload / Drag &amp; Drop)</label>
+              <div id="cv-photo-dropzone" class="photo-dropzone">
+                <div style="font-size:12.5px;font-weight:700;">📷 Click or Drag Photo Here</div>
+                <div style="font-size:11px;color:var(--text-muted);">JPG, PNG, WEBP — shows in every CV template</div>
+                <input type="file" id="cv-photo-input" accept="image/*" style="display:none;" />
+              </div>
+              <div class="form-row" style="margin-top:8px;">
+                <div>
+                  <label class="field-label">Photo Shape</label>
+                  <select id="cv-photo-shape">
+                    <option value="circle">Circle</option>
+                    <option value="rounded">Rounded Square</option>
+                    <option value="square">Square</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Focus / Crop Position</label>
+                  <select id="cv-photo-pos">
+                    <option value="center 20%">Face / Top-Center</option>
+                    <option value="center center">Center</option>
+                    <option value="top center">Top</option>
+                  </select>
+                </div>
+              </div>
+              <div style="margin-top:6px;display:flex;justify-content:flex-end;">
+                <button type="button" class="btn btn-sm btn-danger" data-action="remove-cv-photo">✕ Remove Photo</button>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group"><label class="field-label">Full Name</label><input type="text" id="cv-name" placeholder="Muhammad Hamza" /></div>
+              <div class="form-group"><label class="field-label">Job Title</label><input type="text" id="cv-title" placeholder="Senior Operator" /></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label class="field-label">Phone</label><input type="text" id="cv-phone" placeholder="0300-1234567" /></div>
+              <div class="form-group"><label class="field-label">Email</label><input type="text" id="cv-email" placeholder="ali@email.com" /></div>
+            </div>
+            <div class="form-group"><label class="field-label">Address</label><input type="text" id="cv-address" placeholder="Lahore, Pakistan" /></div>
+            <div class="form-group"><label class="field-label">Professional Summary</label><textarea id="cv-summary" rows="3"></textarea></div>
+            <div class="form-group"><label class="field-label">Work Experience (one per line)</label><textarea id="cv-experience" rows="4"></textarea></div>
+            <div class="form-group"><label class="field-label">Education (one per line)</label><textarea id="cv-education" rows="3"></textarea></div>
+            <div class="form-row">
+              <div class="form-group"><label class="field-label">Skills (comma separated)</label><textarea id="cv-skills" rows="3"></textarea></div>
+              <div class="form-group"><label class="field-label">Languages (comma separated)</label><textarea id="cv-languages" rows="3"></textarea></div>
+            </div>
+          </div>
+
+          <div class="cv-preview-sticky">
+            <div class="card" style="padding:14px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                <div>
+                  <strong style="font-size:15px;">Live A4 CV Preview</strong>
+                  <span id="cv-active-tpl-label" style="font-size:12px;color:var(--text-muted);margin-left:8px;">T01 — Sidebar</span>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm" data-action="toggle-cv-zoom" id="btn-cv-zoom">🔍 Fit Screen</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="print-cv">🖨️ Print / Save PDF</button>
+                  <button type="button" class="btn btn-success btn-sm" data-action="download-cv-html">⬇️ Download HTML CV</button>
+                </div>
+              </div>
+              <div class="sheet-viewport" id="cv-viewport">
+                <div class="sheet-scaler" id="cv-scaler">
+                  <div id="cv-a4-preview" class="cv-a4"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ID CARD & PASSPORT TOOL -->
+      <section id="tab-idtool" class="tab-section">
+        <div class="id-grid">
+          <div class="card">
+            <div class="card-title">ID Card / Passport Setup</div>
+            <div class="form-group">
+              <label class="field-label">Mode</label>
+              <select id="id-mode">
+                <option value="cnic">CNIC / ID Card (Front &amp; Back)</option>
+                <option value="passport">Passport Size Photos</option>
+              </select>
+            </div>
+            <div id="cnic-inputs">
+              <div class="form-group"><label class="field-label">Upload CNIC Front</label><input type="file" id="id-front-input" accept="image/*" /></div>
+              <div class="form-group"><label class="field-label">Upload CNIC Back</label><input type="file" id="id-back-input" accept="image/*" /></div>
+              <div class="form-group">
+                <label class="field-label">Pairs on A4 Page</label>
+                <select id="cnic-count">
+                  <option value="1">1 Pair (Front + Back)</option>
+                  <option value="2">2 Pairs</option>
+                  <option value="4" selected>4 Pairs (Full Sheet)</option>
+                </select>
+              </div>
+            </div>
+            <div id="passport-inputs" style="display:none;">
+              <div class="form-group"><label class="field-label">Upload Passport Photo</label><input type="file" id="id-passport-input" accept="image/*" /></div>
+              <div class="form-group">
+                <label class="field-label">Copies on A4 Page</label>
+                <select id="passport-count">
+                  <option value="4">4 Copies</option>
+                  <option value="6">6 Copies</option>
+                  <option value="8" selected>8 Copies</option>
+                  <option value="12">12 Copies</option>
+                  <option value="16">16 Copies</option>
+                </select>
+              </div>
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+            <div class="form-group"><label class="field-label">Brightness: <span id="id-bright-val">100</span>%</label><input type="range" id="id-bright" min="50" max="170" value="100" /></div>
+            <div class="form-group"><label class="field-label">Contrast: <span id="id-contrast-val">100</span>%</label><input type="range" id="id-contrast" min="50" max="180" value="100" /></div>
+            <div class="form-group"><label class="field-label">Grayscale (B&amp;W): <span id="id-gray-val">0</span>%</label><input type="range" id="id-gray" min="0" max="100" value="0" /></div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:12px;cursor:pointer;">
+              <input type="checkbox" id="id-guides-toggle" style="width:auto;" checked />
+              Show cut/margin guide lines
+            </label>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              <button type="button" class="btn btn-primary" style="flex:1;" data-action="print-id-sheet">🖨️ Print A4 Sheet</button>
+              <button type="button" class="btn" data-action="reset-id-filters">Reset</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <span>Live A4 Sheet Preview</span>
+              <button type="button" class="btn btn-sm" data-action="toggle-id-zoom" id="btn-id-zoom">🔍 Fit Screen</button>
+            </div>
+            <div class="sheet-viewport" id="id-viewport">
+              <div class="sheet-scaler" id="id-scaler">
+                <div id="id-a4-preview" class="a4-sheet-preview sheet-guides"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. UTILITIES -->
+      <section id="tab-utils" class="tab-section">
+        <div class="billing-grid">
+          <div class="card">
+            <div class="card-title">Auto-Saved Shop Scratchpad (Urdu / English)</div>
+            <textarea id="shop-scratchpad" rows="9" placeholder="Write quick notes, composing text, customer phone numbers..."></textarea>
+            <div style="margin-top:8px;font-size:12px;color:var(--text-muted);">Auto-saves in your browser storage.</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:18px;">
+            <div class="card">
+              <div class="card-title">Composing Job Estimator</div>
+              <div class="form-row">
+                <div class="form-group"><label class="field-label">Pages / Lines</label><input type="number" id="est-pages" value="10" min="1" /></div>
+                <div class="form-group"><label class="field-label">Rate per Page (PKR)</label><input type="number" id="est-rate" value="150" min="0" /></div>
+              </div>
+              <div style="padding:12px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;font-size:16px;font-weight:800;">
+                Estimated Total: <span id="est-total" style="color:var(--success)">Rs. 1,500</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title">JSON Backup &amp; Restore</div>
+              <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">Export or restore all shop rates, bills, udhaar records, expenses, and scratchpad.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-success" data-action="export-json">⬇️ Export Backup (.json)</button>
+                <label class="btn btn-primary" style="cursor:pointer;">
+                  ⬆️ Restore Backup
+                  <input type="file" id="import-json-input" accept=".json" style="display:none;" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <strong>KS Digital Services</strong> | Developed by <strong>Muhammad Hakim</strong> |
+      <a href="tel:03277655240">03277655240</a> &bull;
+      <a href="https://wa.me/923277655240" target="_blank" rel="noopener">WhatsApp Chat</a>
+    </footer>
+  </div>
+
+  <!-- RATE MANAGER MODAL -->
+  <div class="modal-backdrop" id="rate-modal">
+    <div class="modal-box">
+      <div class="card-title">
+        <span>⚙️ Rate Manager / ریٹ تبدیل کریں</span>
+        <button type="button" class="btn btn-sm btn-danger" data-action="close-rate-modal">✕ Close</button>
+      </div>
+      <div class="form-row" style="grid-template-columns:2fr 1fr auto;align-items:end;margin-bottom:16px;padding:12px;background:var(--bg-elev);border:1px solid var(--border);border-radius:10px;">
+        <div><label class="field-label">New Service Name</label><input type="text" id="new-service-name" placeholder="e.g. Ring Binding" /></div>
+        <div><label class="field-label">Rate (PKR)</label><input type="number" id="new-service-price" min="0" placeholder="100" /></div>
+        <button type="button" class="btn btn-success" data-action="add-service">+ Add</button>
+      </div>
+      <div id="rate-modal-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+        <button type="button" class="btn btn-sm" data-action="reset-rates">↺ Reset Default Rates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="card-title">
+        <span>🧾 Receipt Preview</span>
+        <button type="button" class="btn btn-sm btn-danger" data-action="close-receipt-modal">✕ Close</button>
+      </div>
+      <div id="receipt-modal-body" style="background:#fff;color:#0f172a;padding:16px;border-radius:10px;font-family:var(--font-mono);font-size:12.5px;"></div>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" data-action="print-receipt">🖨️ Print Receipt</button>
+        <button type="button" class="btn btn-success" style="flex:1;" data-action="save-bill">💾 Save Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-box" id="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'shahzad_photoshop_final_v4';
+      const SHEET_WIDTH = 794;
+      const SHEET_HEIGHT = 1123;
+
+      const DEFAULT_SERVICES = [
+        { id: 's1', name: 'Photocopy B&W (Single)', price: 10 },
+        { id: 's2', name: 'Photocopy B&W (Double)', price: 15 },
+        { id: 's3', name: 'Photocopy Color', price: 40 },
+        { id: 's4', name: 'Printout B&W', price: 20 },
+        { id: 's5', name: 'Printout Color', price: 60 },
+        { id: 's6', name: 'Lamination (CNIC)', price: 50 },
+        { id: 's7', name: 'Lamination (A4)', price: 120 },
+        { id: 's8', name: 'Spiral Binding', price: 150 },
+        { id: 's9', name: 'Urdu Composing (Page)', price: 150 },
+        { id: 's10', name: 'English Typing (Page)', price: 100 },
+        { id: 's11', name: 'Passport Photos (8)', price: 250 },
+        { id: 's12', name: 'CV Making (Design)', price: 300 }
+      ];
+
+      const I18N = {
+        en: {
+          appTitle: 'Shahzad Photoshop (شہزاد فوٹو شاپ)',
+          tabDashboard: 'Dashboard', tabBilling: 'Billing & Rates', tabRoznamcha: 'Hisaab Kitaab',
+          tabCV: 'CV Maker (50)', tabID: 'ID & Passport', tabUtils: 'Utilities & Backup',
+          kpiSales: "Today's Sales (PKR)", kpiOrders: 'Total Orders', kpiUdhaar: 'Pending Udhaar (Credit)',
+          kpiExpenses: "Today's Expenses", kpiProfit: 'Net Profit (Today)', quickActions: 'Quick Actions',
+          selectService: 'Services (Click to add to bill)', currentBill: 'Current Bill / Cart', roznamchaTitle: 'Hisaab Kitaab / Roznamcha'
+        },
+        ur: {
+          appTitle: 'شہزاد فوٹو شاپ — KS Digital Services',
+          tabDashboard: 'ڈیش بورڈ', tabBilling: 'بلنگ اور ریٹ', tabRoznamcha: 'حساب کتاب / روزنامچہ',
+          tabCV: 'سی وی میکر (50)', tabID: 'شناختی کارڈ / فوٹو', tabUtils: 'ٹولز اور بیک اپ',
+          kpiSales: 'آج کی فروخت (روپے)', kpiOrders: 'کل آرڈرز', kpiUdhaar: 'بقایا ادھار',
+          kpiExpenses: 'آج کے اخراجات', kpiProfit: 'خالص منافع (آج)', quickActions: 'فوری بٹن',
+          selectService: 'سروس منتخب کریں (کلک کریں)', currentBill: 'موجودہ بل', roznamchaTitle: 'حساب کتاب اور روزنامچہ'
+        }
+      };
+
+      const CV_CATEGORIES = ['Sidebar', 'Executive', 'Modern', 'Creative', 'Minimal', 'Academic', 'RTL', 'Tech', 'Two-Column', 'Classic'];
+      const CV_PALETTES = ['#1e40af', '#0f766e', '#7c3aed', '#b91c1c', '#0f172a', '#c2410c', '#15803d', '#0369a1', '#be185d', '#4338ca'];
+      const CV_TEMPLATES = Array.from({ length: 50 }, (_, i) => {
+        const cat = CV_CATEGORIES[i % CV_CATEGORIES.length];
+        const code = 'T' + String(i + 1).padStart(2, '0');
+        return { id: i + 1, code, category: cat, name: `${code} ${cat}`, color: CV_PALETTES[(i + Math.floor(i / 5)) % CV_PALETTES.length] };
+      });
+
+      let memoryStorage = '';
+      let state = {
+        services: DEFAULT_SERVICES.slice(),
+        bills: [],
+        expenses: [],
+        scratchpad: '',
+        theme: 'dark',
+        lang: 'en',
+        watermark: true,
+        lastBackupDate: ''
+      };
+      let cart = [];
+      let roznamchaFilter = 'today';
+      let cvTemplateId = 1;
+      let cvPhotoDataUrl = '';
+      let idImages = { front: '', back: '', passport: '' };
+      let cvFitMode = true;
+      let idFitMode = true;
+
+      function $(id) { return document.getElementById(id); }
+      function todayStr() { return new Date().toISOString().slice(0, 10); }
+      function fmtPKR(n) { return 'Rs. ' + Number(n || 0).toLocaleString('en-PK'); }
+      function esc(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+
+      function toast(msg) {
+        const box = $('toast-box');
+        if (!box) return;
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 3000);
+      }
+
+      function readStorage() {
+        try { return window.localStorage.getItem(STORAGE_KEY) || memoryStorage; }
+        catch (_) { return memoryStorage; }
+      }
+      function writeStorage(val) {
+        memoryStorage = val;
+        try { window.localStorage.setItem(STORAGE_KEY, val); } catch (_) {}
+      }
+
+      function loadState() {
+        try {
+          const raw = readStorage();
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            state.services = Array.isArray(p.services) && p.services.length ? p.services : DEFAULT_SERVICES.slice();
+            state.bills = Array.isArray(p.bills) ? p.bills : [];
+            state.expenses = Array.isArray(p.expenses) ? p.expenses : [];
+            state.scratchpad = String(p.scratchpad || '');
+            state.theme = p.theme === 'light' ? 'light' : 'dark';
+            state.lang = p.lang === 'ur' ? 'ur' : 'en';
+            state.watermark = p.watermark !== false;
+            state.lastBackupDate = String(p.lastBackupDate || '');
+          }
+        } catch (_) { state.services = DEFAULT_SERVICES.slice(); }
+      }
+      function saveState() { writeStorage(JSON.stringify(state)); }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const btn = $('btn-theme-toggle');
+        if (btn) btn.textContent = state.theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+      }
+      function applyLang() {
+        const dict = I18N[state.lang] || I18N.en;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        const btn = $('btn-lang-toggle');
+        if (btn) btn.textContent = state.lang === 'en' ? '🌐 اردو' : '🌐 English';
+        document.body.classList.toggle('rtl', state.lang === 'ur');
+      }
+      function applyWatermark() {
+        const layer = $('bg-watermark-layer');
+        const btn = $('btn-wm-toggle');
+        if (layer) layer.classList.toggle('hidden-wm', !state.watermark);
+        if (btn) btn.textContent = state.watermark ? '💧 Watermark: ON' : '💧 Watermark: OFF';
+      }
+      function renderBackupBanner() {
+        const banner = $('backup-banner');
+        const text = $('backup-status-text');
+        if (!banner || !text) return;
+        const backedUpToday = state.lastBackupDate === todayStr();
+        banner.classList.toggle('ok', backedUpToday);
+        text.textContent = backedUpToday
+          ? `Backup up to date (${state.lastBackupDate}). All rates, bills, and udhaar are safely exported.`
+          : 'Backup reminder: Export a JSON backup at the end of each day so browser clears never erase Udhaar/Bills.';
+      }
+
+      function closeDrawer() {
+        $('mobile-drawer')?.classList.remove('open');
+        $('drawer-backdrop')?.classList.remove('open');
+      }
+      function openDrawer() {
+        $('mobile-drawer')?.classList.add('open');
+        $('drawer-backdrop')?.classList.add('open');
+      }
+
+      function switchTab(tabId) {
+        if (!tabId) return;
+        closeDrawer();
+        document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+        const sec = $('tab-' + tabId);
+        if (sec) sec.classList.add('active');
+        if (tabId === 'dashboard') renderDashboard();
+        if (tabId === 'roznamcha') renderRoznamcha();
+        if (tabId === 'cv') { renderCV(); updateSheetScale('cv'); }
+        if (tabId === 'idtool') { renderIDSheet(); updateSheetScale('id'); }
+      }
+
+      function updateSheetScale(kind) {
+        const viewport = $(kind === 'cv' ? 'cv-viewport' : 'id-viewport');
+        const scaler = $(kind === 'cv' ? 'cv-scaler' : 'id-scaler');
+        const fit = kind === 'cv' ? cvFitMode : idFitMode;
+        const btn = $(kind === 'cv' ? 'btn-cv-zoom' : 'btn-id-zoom');
+        if (!viewport || !scaler) return;
+        const avail = Math.max(240, viewport.clientWidth - 28);
+        const scale = fit ? Math.min(1, avail / SHEET_WIDTH) : 1;
+        scaler.style.transform = `scale(${scale})`;
+        scaler.style.width = `${SHEET_WIDTH * scale}px`;
+        scaler.style.height = `${SHEET_HEIGHT * scale}px`;
+        if (btn) btn.textContent = fit ? '🔍 100% Zoom' : '🔍 Fit Screen';
+      }
+
+      function openPrintWindow(title, bodyHtml, extraCss) {
+        try {
+          const win = window.open('', '_blank', 'width=860,height=900');
+          if (win && win.document) {
+            win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(title)}</title><style>${extraCss || ''}</style></head><body>${bodyHtml}<script>window.onload=function(){setTimeout(function(){window.print();},120);};<\/script></body></html>`);
+            win.document.close();
+            return true;
+          }
+        } catch (_) {}
+        toast('Popup blocked — using direct browser print.');
+        window.print();
+        return false;
+      }
+
+      function renderDashboard() {
+        const today = todayStr();
+        const todayBills = state.bills.filter(b => b.date === today);
+        const sales = todayBills.reduce((s, b) => s + Number(b.total || 0), 0);
+        const udhaar = state.bills.filter(b => b.status === 'Udhaar').reduce((s, b) => s + Number(b.total || 0), 0);
+        const exp = state.expenses.filter(e => e.date === today).reduce((s, e) => s + Number(e.amount || 0), 0);
+        if ($('kpi-sales')) $('kpi-sales').textContent = fmtPKR(sales);
+        if ($('kpi-orders')) $('kpi-orders').textContent = String(state.bills.length);
+        if ($('kpi-udhaar')) $('kpi-udhaar').textContent = fmtPKR(udhaar);
+        if ($('kpi-expenses')) $('kpi-expenses').textContent = fmtPKR(exp);
+        if ($('kpi-profit')) $('kpi-profit').textContent = fmtPKR(sales - exp);
+
+        const tbody = $('dashboard-recent-body');
+        if (!tbody) return;
+        const recent = state.bills.slice().reverse().slice(0, 8);
+        tbody.innerHTML = recent.length ? recent.map(b => `
+          <tr>
+            <td>${esc(b.date)} ${esc(b.time || '')}</td>
+            <td>${esc(b.customer || 'Walk-in')}</td>
+            <td>${(b.items || []).map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}</td>
+            <td><span class="badge ${b.status === 'Paid' ? 'badge-paid' : 'badge-udhaar'}">${esc(b.status)}</span></td>
+            <td><strong>${fmtPKR(b.total)}</strong></td>
+          </tr>
+        `).join('') : `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);">No bills saved yet.</td></tr>`;
+      }
+
+      function renderServices() {
+        const grid = $('services-grid');
+        if (!grid) return;
+        grid.innerHTML = state.services.map(s => `
+          <button type="button" class="service-tile" data-action="add-to-cart" data-id="${esc(s.id)}">
+            <div class="s-name">${esc(s.name)}</div>
+            <div class="s-price">${fmtPKR(s.price)}</div>
+          </button>
+        `).join('');
+      }
+
+      function getCartTotals() {
+        const subtotal = cart.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+        const discount = Math.max(0, Number($('bill-discount')?.value) || 0);
+        return { subtotal, discount, total: Math.max(0, subtotal - discount) };
+      }
+
+      function renderCart() {
+        const box = $('cart-items-list');
+        if (!box) return;
+        box.innerHTML = cart.length ? cart.map((i, idx) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight:700;font-size:13px;">${esc(i.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${fmtPKR(i.price)} each</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="cart-qty">
+                <button type="button" data-action="cart-qty" data-idx="${idx}" data-delta="-1">-</button>
+                <span style="min-width:18px;text-align:center;font-weight:700;">${i.qty}</span>
+                <button type="button" data-action="cart-qty" data-idx="${idx}" data-delta="1">+</button>
+              </div>
+              <strong style="min-width:65px;text-align:right;">${fmtPKR(i.price * i.qty)}</strong>
+              <button type="button" class="btn btn-sm btn-danger" data-action="cart-remove" data-idx="${idx}">✕</button>
+            </div>
+          </div>
+        `).join('') : `<div style="text-align:center;color:var(--text-muted);padding:26px 0;">Cart is empty. Click a service on the left.</div>`;
+        const { subtotal, total } = getCartTotals();
+        if ($('bill-subtotal')) $('bill-subtotal').textContent = fmtPKR(subtotal);
+        if ($('bill-total')) $('bill-total').textContent = fmtPKR(total);
+      }
+
+      function buildReceiptHTML() {
+        const { subtotal, discount, total } = getCartTotals();
+        const customer = ($('bill-customer')?.value || '').trim() || 'Walk-in Customer';
+        const phone = ($('bill-phone')?.value || '').trim();
+        const status = $('bill-status')?.value || 'Paid';
+        return `
+          <div style="text-align:center;margin-bottom:8px;">
+            <strong style="font-size:15px;">SHAHZAD PHOTOSHOP</strong><br/>
+            <span>شہزاد فوٹو شاپ</span><br/>
+            <small>${esc(new Date().toLocaleString())}</small>
+          </div>
+          <hr/>
+          <div style="margin:6px 0;">Customer: <strong>${esc(customer)}</strong> ${phone ? '('+esc(phone)+')' : ''}<br/>Status: <strong>${esc(status)}</strong></div>
+          <table style="width:100%;min-width:0;border-collapse:collapse;margin:8px 0;">
+            <thead><tr><th style="background:#f1f5f9;color:#0f172a;">Item</th><th style="background:#f1f5f9;color:#0f172a;text-align:right;">Qty</th><th style="background:#f1f5f9;color:#0f172a;text-align:right;">Total</th></tr></thead>
+            <tbody>${cart.map(i => `<tr><td>${esc(i.name)}</td><td style="text-align:right;">${i.qty}</td><td style="text-align:right;">${i.price * i.qty}</td></tr>`).join('')}</tbody>
+          </table>
+          <div style="text-align:right;">Subtotal: Rs. ${subtotal}<br/>Discount: Rs. ${discount}<br/><strong style="font-size:15px;">TOTAL: Rs. ${total}</strong></div>
+          <hr style="margin:8px 0;"/>
+          <div style="text-align:center;font-size:10.5px;">KS Digital Services | Muhammad Hakim | 03277655240</div>
+        `;
+      }
+
+      function openReceiptModal() {
+        if (!cart.length) return toast('Cart is empty!');
+        const body = $('receipt-modal-body');
+        if (body) body.innerHTML = buildReceiptHTML();
+        $('receipt-modal')?.classList.add('open');
+      }
+
+      function saveBill() {
+        if (!cart.length) return toast('Add at least one item to the bill!');
+        const { subtotal, discount, total } = getCartTotals();
+        const now = new Date();
+        state.bills.push({
+          id: 'B-' + Date.now(),
+          date: todayStr(),
+          time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          customer: ($('bill-customer')?.value || '').trim() || 'Walk-in Customer',
+          phone: ($('bill-phone')?.value || '').trim(),
+          status: $('bill-status')?.value || 'Paid',
+          items: cart.map(i => ({ ...i })),
+          subtotal, discount, total
+        });
+        saveState();
+        renderDashboard();
+        renderRoznamcha();
+        $('receipt-modal')?.classList.remove('open');
+        cart = [];
+        if ($('bill-discount')) $('bill-discount').value = '0';
+        if ($('bill-customer')) $('bill-customer').value = '';
+        if ($('bill-phone')) $('bill-phone').value = '';
+        renderCart();
+        toast('Bill saved! ' + fmtPKR(total));
+      }
+
+      function renderRateModalList() {
+        const box = $('rate-modal-list');
+        if (!box) return;
+        box.innerHTML = state.services.map((s, idx) => `
+          <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;align-items:center;">
+            <input type="text" data-rate-idx="${idx}" data-rate-field="name" value="${esc(s.name)}" />
+            <input type="number" min="0" data-rate-idx="${idx}" data-rate-field="price" value="${s.price}" />
+            <button type="button" class="btn btn-sm btn-danger" data-action="delete-service" data-idx="${idx}">🗑️</button>
+          </div>
+        `).join('');
+      }
+
+      function renderRoznamcha() {
+        const thead = $('roznamcha-thead');
+        const tbody = $('roznamcha-tbody');
+        const summary = $('roznamcha-summary');
+        if (!thead || !tbody || !summary) return;
+        const today = todayStr();
+
+        if (roznamchaFilter === 'expenses') {
+          thead.innerHTML = '<tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr>';
+          const rows = state.expenses.slice().reverse();
+          const total = rows.reduce((s, e) => s + Number(e.amount), 0);
+          summary.innerHTML = `<span>Total Expenses: <span style="color:var(--danger)">${fmtPKR(total)}</span></span>`;
+          tbody.innerHTML = rows.length ? rows.map(e => `
+            <tr>
+              <td>${esc(e.date)}</td><td>${esc(e.title)}</td>
+              <td><span class="badge badge-exp">${fmtPKR(e.amount)}</span></td>
+              <td><button type="button" class="btn btn-sm btn-danger" data-action="delete-expense" data-id="${esc(e.id)}">Delete</button></td>
+            </tr>
+          `).join('') : `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);">No expenses recorded yet.</td></tr>`;
+          return;
+        }
+
+        let rows = state.bills.slice().reverse();
+        if (roznamchaFilter === 'today') rows = rows.filter(b => b.date === today);
+        if (roznamchaFilter === 'udhaar') rows = rows.filter(b => b.status === 'Udhaar');
+        const total = rows.reduce((s, b) => s + Number(b.total), 0);
+        summary.innerHTML = `<span>Records: ${rows.length}</span> <span>Total: <span style="color:var(--success)">${fmtPKR(total)}</span></span>`;
+        thead.innerHTML = '<tr><th>Date</th><th>Customer</th><th>Items</th><th>Status</th><th>Total</th><th>Action</th></tr>';
+        tbody.innerHTML = rows.length ? rows.map(b => `
+          <tr>
+            <td>${esc(b.date)} ${esc(b.time || '')}</td>
+            <td>${esc(b.customer)}${b.phone ? '<br/><small style="color:var(--text-muted)">'+esc(b.phone)+'</small>' : ''}</td>
+            <td>${(b.items || []).map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}</td>
+            <td><span class="badge ${b.status === 'Paid' ? 'badge-paid' : 'badge-udhaar'}">${esc(b.status)}</span></td>
+            <td><strong>${fmtPKR(b.total)}</strong></td>
+            <td>${b.status === 'Udhaar' ? `<button type="button" class="btn btn-sm btn-success" data-action="mark-paid" data-id="${esc(b.id)}">Mark Paid</button>` : '-'}</td>
+          </tr>
+        `).join('') : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No matching records found.</td></tr>`;
+      }
+
+      function renderColorSwatches() {
+        const box = $('cv-swatches');
+        if (!box) return;
+        box.innerHTML = CV_PALETTES.map(hex => `<button type="button" class="swatch-dot" style="background:${hex}" data-action="set-accent" data-color="${hex}"></button>`).join('');
+      }
+
+      function buildTemplateGallery() {
+        const box = $('cv-template-gallery');
+        if (!box) return;
+        const q = ($('cv-tpl-search')?.value || '').trim().toLowerCase();
+        const cat = $('cv-tpl-cat')?.value || 'all';
+        const filtered = CV_TEMPLATES.filter(t => (cat === 'all' || t.category === cat) && (!q || t.code.toLowerCase().includes(q) || t.category.toLowerCase().includes(q)));
+        if ($('cv-tpl-count')) $('cv-tpl-count').textContent = `${filtered.length} / 50`;
+        box.innerHTML = filtered.length ? filtered.map(t => {
+          const isSidebar = t.category === 'Sidebar' || t.category === 'Tech';
+          const isRTL = t.category === 'RTL';
+          const mini = isSidebar
+            ? `<div class="tpl-mini" style="grid-template-columns:${isRTL ? '1fr 32%' : '32% 1fr'};">${isRTL ? `<div style="padding:4px;"><div style="height:4px;background:#cbd5e1;margin-bottom:3px;"></div></div><div style="background:${t.color};"></div>` : `<div style="background:${t.color};"></div><div style="padding:4px;"><div style="height:4px;background:#cbd5e1;margin-bottom:3px;"></div></div>`}</div>`
+            : `<div class="tpl-mini" style="grid-template-rows:13px 1fr;"><div style="background:${t.color};"></div><div style="padding:4px;"><div style="height:3px;background:#cbd5e1;"></div></div></div>`;
+          return `<button type="button" class="tpl-chip ${t.id === cvTemplateId ? 'active' : ''}" data-action="select-tpl" data-id="${t.id}">${mini}<span>${t.code} ${t.category.slice(0, 7)}</span></button>`;
+        }).join('') : `<div style="grid-column:1/-1;text-align:center;color:var(--text-muted);padding:16px;font-size:12px;">No matching template</div>`;
+      }
+
+      function buildCVMarkup() {
+        const tpl = CV_TEMPLATES.find(t => t.id === cvTemplateId) || CV_TEMPLATES[0];
+        const accent = $('cv-accent')?.value || tpl.color;
+        const font = $('cv-font')?.value || 'Inter, Arial, sans-serif';
+        const fs = Number($('cv-fontsize')?.value) || 13;
+        const showWm = !!$('cv-watermark-toggle')?.checked;
+        const shape = $('cv-photo-shape')?.value || 'circle';
+        const objPos = $('cv-photo-pos')?.value || 'center 20%';
+        const isRTL = tpl.category === 'RTL' || font.includes('Nastaliq');
+        const radiusMap = { circle: '50%', rounded: '14px', square: '4px' };
+        const borderRadius = radiusMap[shape] || '50%';
+
+        const name = esc($('cv-name')?.value || 'Your Full Name');
+        const title = esc($('cv-title')?.value || 'Professional Title');
+        const phone = esc($('cv-phone')?.value || '0300-0000000');
+        const email = esc($('cv-email')?.value || 'you@example.com');
+        const address = esc($('cv-address')?.value || 'City, Pakistan');
+        const summary = esc($('cv-summary')?.value || 'Dedicated professional seeking opportunities.');
+        const expLines = ($('cv-experience')?.value || 'Role - Company (Year–Year)').split('\n').filter(Boolean);
+        const eduLines = ($('cv-education')?.value || 'Degree - Institute (Year)').split('\n').filter(Boolean);
+        const skills = ($('cv-skills')?.value || 'MS Office, Typing').split(',').map(s => s.trim()).filter(Boolean);
+        const langs = ($('cv-languages')?.value || 'Urdu, English').split(',').map(s => s.trim()).filter(Boolean);
+
+        const photoImg = cvPhotoDataUrl
+          ? `<img src="${cvPhotoDataUrl}" alt="Profile" style="width:104px;height:104px;border-radius:${borderRadius};object-fit:cover;object-position:${objPos};border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,0.22);flex-shrink:0;" />`
+          : `<div style="width:104px;height:104px;border-radius:${borderRadius};border:2px dashed rgba(148,163,184,0.7);display:flex;align-items:center;justify-content:center;font-size:11px;color:#94a3b8;flex-shrink:0;">Photo</div>`;
+        const wmHtml = showWm ? `<div style="position:absolute;bottom:14px;right:20px;font-size:10px;color:#94a3b8;pointer-events:none;">KS Digital Services | Muhammad Hakim | 03277655240</div>` : '';
+
+        if (tpl.category === 'Sidebar' || tpl.category === 'Tech') {
+          const isRight = isRTL || tpl.id % 4 === 0;
+          const sidebar = `<div style="background:${tpl.category === 'Tech' ? '#0f172a' : accent};color:#fff;padding:28px 22px;display:flex;flex-direction:column;gap:18px;"><div style="display:flex;justify-content:center;">${photoImg}</div><div><h1 style="font-size:${fs+10}px;margin:0 0 4px;">${name}</h1><div style="font-size:${fs}px;opacity:0.9;">${title}</div></div><div style="font-size:${fs-1}px;line-height:1.75;border-top:1px solid rgba(255,255,255,0.25);padding-top:12px;"><div><strong>Phone:</strong> ${phone}</div><div><strong>Email:</strong> ${email}</div><div><strong>Address:</strong> ${address}</div></div><div><h3 style="font-size:${fs}px;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:4px;margin-bottom:8px;">Skills</h3><div style="font-size:${fs-1}px;line-height:1.75;">${skills.map(s => `• ${esc(s)}`).join('<br/>')}</div></div><div><h3 style="font-size:${fs}px;border-bottom:1px solid rgba(255,255,255,0.3);padding-bottom:4px;margin-bottom:8px;">Languages</h3><div style="font-size:${fs-1}px;">${langs.map(esc).join(' • ')}</div></div></div>`;
+          const main = `<div style="padding:32px 28px;display:flex;flex-direction:column;gap:18px;"><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:8px;">Profile Summary</h2><p style="font-size:${fs}px;line-height:1.7;">${summary}</p></div><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:8px;">Work Experience</h2><ul style="padding-${isRTL ? 'right' : 'left'}:18px;font-size:${fs}px;line-height:1.65;">${expLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:8px;">Education</h2><ul style="padding-${isRTL ? 'right' : 'left'}:18px;font-size:${fs}px;line-height:1.65;">${eduLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div></div>`;
+          return `<div dir="${isRTL ? 'rtl' : 'ltr'}" style="font-family:${font};min-height:1123px;display:grid;grid-template-columns:${isRight ? '1fr 255px' : '255px 1fr'};position:relative;">${isRight ? main + sidebar : sidebar + main}${wmHtml}</div>`;
+        }
+
+        if (tpl.category === 'Two-Column') {
+          return `<div dir="${isRTL ? 'rtl' : 'ltr'}" style="font-family:${font};min-height:1123px;background:#fff;color:#1e293b;padding:34px;position:relative;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid ${accent};padding-bottom:18px;margin-bottom:22px;"><div><h1 style="font-size:${fs+15}px;margin:0;color:${accent};">${name}</h1><div style="font-size:${fs+2}px;color:#475569;">${title}</div><div style="font-size:${fs-1}px;margin-top:6px;">${phone} &bull; ${email} &bull; ${address}</div></div>${photoImg}</div><div style="display:grid;grid-template-columns:1.35fr 0.85fr;gap:26px;"><div><h2 style="font-size:${fs+2}px;color:${accent};margin-bottom:8px;">Summary</h2><p style="font-size:${fs}px;margin-bottom:18px;">${summary}</p><h2 style="font-size:${fs+2}px;color:${accent};margin-bottom:8px;">Experience</h2><ul style="padding-${isRTL?'right':'left'}:18px;font-size:${fs}px;">${expLines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul></div><div style="background:#f8fafc;padding:18px;border-radius:10px;border:1px solid #e2e8f0;"><h2 style="font-size:${fs+1}px;color:${accent};margin-bottom:8px;">Education</h2><ul style="padding-${isRTL?'right':'left'}:16px;font-size:${fs-1}px;margin-bottom:16px;">${eduLines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><h2 style="font-size:${fs+1}px;color:${accent};margin-bottom:8px;">Skills</h2><div style="font-size:${fs-1}px;margin-bottom:14px;">${skills.map(esc).join(' &bull; ')}</div><h2 style="font-size:${fs+1}px;color:${accent};margin-bottom:6px;">Languages</h2><div style="font-size:${fs-1}px;">${langs.map(esc).join(', ')}</div></div></div>${wmHtml}</div>`;
+        }
+
+        const isDarkHeader = tpl.category === 'Executive' || tpl.category === 'Creative';
+        const isMinimal = tpl.category === 'Minimal' || tpl.category === 'Academic';
+        return `<div dir="${isRTL ? 'rtl' : 'ltr'}" style="font-family:${font};min-height:1123px;background:#fff;color:#1e293b;position:relative;"><div style="background:${isDarkHeader ? accent : (isMinimal ? '#fff' : '#f8fafc')};color:${isDarkHeader ? '#fff' : '#0f172a'};padding:30px 36px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:${isMinimal ? '1.5px solid #0f172a' : '4px solid '+accent};"><div><h1 style="font-size:${fs+15}px;margin:0 0 4px;">${name}</h1><div style="font-size:${fs+2}px;opacity:0.9;margin-bottom:8px;">${title}</div><div style="font-size:${fs-1}px;opacity:0.88;">${phone} | ${email} | ${address}</div></div>${photoImg}</div><div style="padding:28px 36px;display:flex;flex-direction:column;gap:18px;"><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;">Summary</h2><p style="font-size:${fs}px;line-height:1.7;">${summary}</p></div><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;">Experience</h2><ul style="padding-${isRTL ? 'right' : 'left'}:18px;font-size:${fs}px;">${expLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div><h2 style="font-size:${fs+2}px;color:${accent};border-bottom:2px solid ${accent};padding-bottom:4px;margin-bottom:6px;">Education</h2><ul style="padding-${isRTL ? 'right' : 'left'}:18px;font-size:${fs}px;">${eduLines.map(l => `<li>${esc(l)}</li>`).join('')}</ul></div><div><h2 style="font-size:${fs+2}px;color:${accent};margin-bottom:6px;">Skills &amp; Languages</h2><div style="font-size:${fs}px;">${skills.map(esc).join(', ')} — <em>${langs.map(esc).join(', ')}</em></div></div></div>${wmHtml}</div>`;
+      }
+
+      function renderCV() {
+        const el = $('cv-a4-preview');
+        if (el) el.innerHTML = buildCVMarkup();
+      }
+
+      function loadSampleCV() {
+        if ($('cv-name')) $('cv-name').value = 'Muhammad Hamza';
+        if ($('cv-title')) $('cv-title').value = 'Senior Office & Graphic Operator';
+        if ($('cv-phone')) $('cv-phone').value = '0301-9876543';
+        if ($('cv-email')) $('cv-email').value = 'hamza.operator@example.com';
+        if ($('cv-address')) $('cv-address').value = 'Gulberg III, Lahore, Pakistan';
+        if ($('cv-summary')) $('cv-summary').value = 'Experienced computer operator and graphic composer with 5+ years of expertise in Urdu/English composing, MS Office, and printing workflows.';
+        if ($('cv-experience')) $('cv-experience').value = 'Senior Computer Operator - City Print Hub (2022–Present)\nComposing Assistant - Al-Madina Photostate (2019–2022)';
+        if ($('cv-education')) $('cv-education').value = 'B.A. (Hons) - University of the Punjab (2019)\nDiploma in IT (2018)';
+        if ($('cv-skills')) $('cv-skills').value = 'MS Word, Excel, InPage Urdu, CorelDRAW, Photoshop';
+        if ($('cv-languages')) $('cv-languages').value = 'Urdu, English, Punjabi';
+        renderCV();
+      }
+
+      function renderIDSheet() {
+        const sheet = $('id-a4-preview');
+        if (!sheet) return;
+        const mode = $('id-mode')?.value || 'cnic';
+        const showGuides = !!$('id-guides-toggle')?.checked;
+        sheet.classList.toggle('sheet-guides', showGuides);
+        const filter = `brightness(${$('id-bright')?.value || 100}%) contrast(${$('id-contrast')?.value || 100}%) grayscale(${$('id-gray')?.value || 0}%)`;
+        const footer = `<div style="grid-column:1/-1;text-align:center;font-size:10px;color:#64748b;margin-top:6px;">KS Digital Services | Muhammad Hakim | 03277655240</div>`;
+        if (mode === 'cnic') {
+          const pairs = Number($('cnic-count')?.value) || 4;
+          sheet.style.gridTemplateColumns = '1fr';
+          let html = '';
+          for (let i = 0; i < pairs; i++) {
+            html += `<div class="id-pair"><div class="id-slot">${idImages.front ? `<img src="${idImages.front}" style="filter:${filter}" />` : 'CNIC Front'}</div><div class="id-slot">${idImages.back ? `<img src="${idImages.back}" style="filter:${filter}" />` : 'CNIC Back'}</div></div>`;
+          }
+          sheet.innerHTML = html + footer;
+        } else {
+          const count = Number($('passport-count')?.value) || 8;
+          sheet.style.gridTemplateColumns = 'repeat(4, 1fr)';
+          let html = '';
+          for (let i = 0; i < count; i++) {
+            html += `<div class="passport-slot">${idImages.passport ? `<img src="${idImages.passport}" style="filter:${filter}" />` : 'Passport Photo'}</div>`;
+          }
+          sheet.innerHTML = html + footer;
+        }
+      }
+
+      function handleAction(action, el) {
+        switch (action) {
+          case 'open-drawer': openDrawer(); break;
+          case 'close-drawer': closeDrawer(); break;
+          case 'switch-tab': switchTab(el.getAttribute('data-tab')); break;
+          case 'toggle-lang': state.lang = state.lang === 'en' ? 'ur' : 'en'; saveState(); applyLang(); break;
+          case 'toggle-theme': state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); break;
+          case 'toggle-watermark': state.watermark = !state.watermark; saveState(); applyWatermark(); toast(state.watermark ? 'Watermark ON' : 'Watermark OFF'); break;
+          case 'toggle-cv-zoom': cvFitMode = !cvFitMode; updateSheetScale('cv'); break;
+          case 'toggle-id-zoom': idFitMode = !idFitMode; updateSheetScale('id'); break;
+          case 'open-rate-modal': renderRateModalList(); $('rate-modal')?.classList.add('open'); break;
+          case 'close-rate-modal': $('rate-modal')?.classList.remove('open'); break;
+          case 'open-receipt-modal': openReceiptModal(); break;
+          case 'close-receipt-modal': $('receipt-modal')?.classList.remove('open'); break;
+          case 'print-receipt':
+            if (!cart.length) return toast('Cart is empty!');
+            openPrintWindow('Receipt', buildReceiptHTML(), 'body{font-family:monospace;padding:16px;max-width:340px;margin:0 auto;}table{width:100%;border-collapse:collapse;}th,td{border-bottom:1px dashed #999;padding:4px;text-align:left;}');
+            break;
+          case 'add-to-cart': {
+            const svc = state.services.find(s => s.id === el.getAttribute('data-id'));
+            if (!svc) return;
+            const ex = cart.find(i => i.id === svc.id);
+            if (ex) ex.qty += 1; else cart.push({ id: svc.id, name: svc.name, price: Number(svc.price), qty: 1 });
+            renderCart();
+            break;
+          }
+          case 'cart-qty': {
+            const idx = Number(el.getAttribute('data-idx'));
+            const delta = Number(el.getAttribute('data-delta'));
+            if (!cart[idx]) return;
+            cart[idx].qty += delta;
+            if (cart[idx].qty <= 0) cart.splice(idx, 1);
+            renderCart();
+            break;
+          }
+          case 'cart-remove': cart.splice(Number(el.getAttribute('data-idx')), 1); renderCart(); break;
+          case 'clear-cart': cart = []; renderCart(); break;
+          case 'save-bill': saveBill(); break;
+          case 'add-service': {
+            const name = ($('new-service-name')?.value || '').trim();
+            const price = Math.max(0, Number($('new-service-price')?.value) || 0);
+            if (!name) return toast('Enter service name!');
+            state.services.push({ id: 's-' + Date.now(), name, price });
+            if ($('new-service-name')) $('new-service-name').value = '';
+            if ($('new-service-price')) $('new-service-price').value = '';
+            saveState(); renderServices(); renderRateModalList(); toast('Service added!');
+            break;
+          }
+          case 'delete-service':
+            state.services.splice(Number(el.getAttribute('data-idx')), 1);
+            saveState(); renderServices(); renderRateModalList(); toast('Service deleted!');
+            break;
+          case 'reset-rates':
+            state.services = DEFAULT_SERVICES.slice();
+            saveState(); renderServices(); renderRateModalList(); toast('Default rates restored!');
+            break;
+          case 'set-rfilter':
+            roznamchaFilter = el.getAttribute('data-rfilter') || 'today';
+            document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            if ($('expense-form-box')) $('expense-form-box').style.display = roznamchaFilter === 'expenses' ? 'block' : 'none';
+            renderRoznamcha();
+            break;
+          case 'add-expense': {
+            const title = ($('exp-title')?.value || '').trim();
+            const amount = Math.max(0, Number($('exp-amount')?.value) || 0);
+            if (!title || amount <= 0) return toast('Enter expense title & amount!');
+            state.expenses.push({ id: 'E-' + Date.now(), date: todayStr(), title, amount });
+            if ($('exp-title')) $('exp-title').value = '';
+            if ($('exp-amount')) $('exp-amount').value = '';
+            saveState(); renderRoznamcha(); renderDashboard(); toast('Expense added!');
+            break;
+          }
+          case 'delete-expense':
+            state.expenses = state.expenses.filter(e => e.id !== el.getAttribute('data-id'));
+            saveState(); renderRoznamcha(); renderDashboard();
+            break;
+          case 'mark-paid': {
+            const b = state.bills.find(x => x.id === el.getAttribute('data-id'));
+            if (b) { b.status = 'Paid'; saveState(); renderRoznamcha(); renderDashboard(); toast('Marked as Paid!'); }
+            break;
+          }
+          case 'export-csv': {
+            const lines = ['Date,Time,Customer,Phone,Status,Subtotal,Discount,Total,Items'];
+            state.bills.forEach(b => {
+              const items = (b.items || []).map(i => `${i.name} x${i.qty}`).join(' | ');
+              lines.push([b.date, b.time || '', `"${String(b.customer||'').replace(/"/g,'""')}"`, b.phone || '', b.status, b.subtotal, b.discount, b.total, `"${items.replace(/"/g,'""')}"`].join(','));
+            });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+            a.download = `shahzad_photoshop_bills_${todayStr()}.csv`;
+            a.click(); toast('CSV exported!');
+            break;
+          }
+          case 'print-report': {
+            const today = todayStr();
+            const bills = state.bills.filter(b => b.date === today);
+            const exps = state.expenses.filter(e => e.date === today);
+            const sales = bills.reduce((s, b) => s + Number(b.total), 0);
+            const expTot = exps.reduce((s, e) => s + Number(e.amount), 0);
+            openPrintWindow('Daily Report', `<h2>Shahzad Photoshop — Daily Report (${today})</h2><p>Sales: Rs. ${sales} | Expenses: Rs. ${expTot} | Net: Rs. ${sales - expTot}</p><table><thead><tr><th>Time</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead><tbody>${bills.map(b => `<tr><td>${esc(b.time)}</td><td>${esc(b.customer)}</td><td>${esc(b.status)}</td><td>Rs. ${b.total}</td></tr>`).join('') || '<tr><td colspan="4">No bills</td></tr>'}</tbody></table><p>KS Digital Services | Muhammad Hakim | 03277655240</p>`, 'body{font-family:Arial;padding:20px;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;}');
+            break;
+          }
+          case 'load-sample-cv': loadSampleCV(); toast('Sample CV loaded!'); break;
+          case 'clear-cv':
+            ['cv-name','cv-title','cv-phone','cv-email','cv-address','cv-summary','cv-experience','cv-education','cv-skills','cv-languages'].forEach(id => { if ($(id)) $(id).value = ''; });
+            cvPhotoDataUrl = ''; renderCV();
+            break;
+          case 'remove-cv-photo': cvPhotoDataUrl = ''; if ($('cv-photo-input')) $('cv-photo-input').value = ''; renderCV(); toast('Photo removed'); break;
+          case 'set-accent': if ($('cv-accent')) $('cv-accent').value = el.getAttribute('data-color'); renderCV(); break;
+          case 'select-tpl': {
+            cvTemplateId = Number(el.getAttribute('data-id')) || 1;
+            const tpl = CV_TEMPLATES.find(t => t.id === cvTemplateId);
+            if (tpl) {
+              if ($('cv-accent')) $('cv-accent').value = tpl.color;
+              if (tpl.category === 'RTL' && $('cv-font')) $('cv-font').value = "'Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', Tahoma, sans-serif";
+              if ($('cv-active-tpl-label')) $('cv-active-tpl-label').textContent = `${tpl.code} — ${tpl.category}`;
+            }
+            buildTemplateGallery(); renderCV();
+            break;
+          }
+          case 'print-cv':
+            openPrintWindow('CV', buildCVMarkup(), '@page{size:A4;margin:0;}body{margin:0;}');
+            break;
+          case 'download-cv-html': {
+            const name = (($('cv-name')?.value || 'My_CV').trim() || 'My_CV').replace(/\s+/g, '_');
+            const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(name)}</title><style>@page{size:A4;margin:0;}body{margin:0;background:#e2e8f0;}.wrap{width:794px;margin:16px auto;}</style></head><body><div class="wrap">${buildCVMarkup()}</div></body></html>`;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8;' }));
+            a.download = `${name}_KS_CV.html`;
+            a.click(); toast('HTML CV downloaded!');
+            break;
+          }
+          case 'print-id-sheet': {
+            const content = $('id-a4-preview')?.outerHTML || '';
+            openPrintWindow('ID Sheet', content, '@page{size:A4;margin:8mm;}.a4-sheet-preview{width:100%;max-width:794px;display:grid;gap:14px;}.id-pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;}.id-slot{border:1px dashed #94a3b8;aspect-ratio:1.586/1;display:flex;align-items:center;justify-content:center;overflow:hidden;}.passport-slot{border:1px dashed #94a3b8;aspect-ratio:35/45;display:flex;align-items:center;justify-content:center;overflow:hidden;}img{width:100%;height:100%;object-fit:cover;}');
+            break;
+          }
+          case 'reset-id-filters':
+            if ($('id-bright')) $('id-bright').value = '100';
+            if ($('id-contrast')) $('id-contrast').value = '100';
+            if ($('id-gray')) $('id-gray').value = '0';
+            if ($('id-bright-val')) $('id-bright-val').textContent = '100';
+            if ($('id-contrast-val')) $('id-contrast-val').textContent = '100';
+            if ($('id-gray-val')) $('id-gray-val').textContent = '0';
+            renderIDSheet();
+            break;
+          case 'export-json': {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+            a.download = `shahzad_photoshop_backup_${todayStr()}.json`;
+            a.click();
+            state.lastBackupDate = todayStr();
+            saveState();
+            renderBackupBanner();
+            toast('JSON backup exported!');
+            break;
+          }
+        }
+      }
+
+      function runSelfTest() {
+        const required = ['bg-watermark-grid', 'services-grid', 'cart-items-list', 'cv-template-gallery', 'cv-a4-preview', 'id-a4-preview', 'rate-modal', 'receipt-modal', 'mobile-drawer'];
+        const missing = required.filter(id => !$(id));
+        toast(missing.length ? 'Self-test warning: missing ' + missing.join(', ') : 'Self-test OK: All 6 modules & 50 CV templates ready');
+      }
+
+      function init() {
+        try {
+          const wm = $('bg-watermark-grid');
+          if (wm) wm.innerHTML = Array.from({ length: 45 }, () => '<span>KS Digital Services</span>').join('');
+          loadState();
+          applyTheme();
+          applyLang();
+          applyWatermark();
+          renderBackupBanner();
+
+          document.addEventListener('click', e => {
+            const target = e.target.closest('[data-action]');
+            if (target) {
+              handleAction(target.getAttribute('data-action'), target);
+              return;
+            }
+            if (e.target && e.target.id === 'rate-modal') $('rate-modal').classList.remove('open');
+            if (e.target && e.target.id === 'receipt-modal') $('receipt-modal').classList.remove('open');
+          });
+
+          document.addEventListener('input', e => {
+            const t = e.target;
+            if (!t) return;
+            if (t.matches('[data-rate-idx]')) {
+              const idx = Number(t.getAttribute('data-rate-idx'));
+              const field = t.getAttribute('data-rate-field');
+              if (state.services[idx]) {
+                state.services[idx][field] = field === 'price' ? Math.max(0, Number(t.value) || 0) : t.value;
+                saveState(); renderServices();
+              }
+            } else if (t.id === 'bill-discount') {
+              renderCart();
+            } else if (t.id === 'cv-tpl-search') {
+              buildTemplateGallery();
+            } else if (t.id === 'cv-fontsize') {
+              if ($('cv-fontsize-val')) $('cv-fontsize-val').textContent = t.value;
+              renderCV();
+            } else if (t.id === 'cv-accent' || t.id === 'cv-name' || t.id === 'cv-title' || t.id === 'cv-phone' || t.id === 'cv-email' || t.id === 'cv-address' || t.id === 'cv-summary' || t.id === 'cv-experience' || t.id === 'cv-education' || t.id === 'cv-skills' || t.id === 'cv-languages') {
+              renderCV();
+            } else if (t.id === 'id-bright' || t.id === 'id-contrast' || t.id === 'id-gray') {
+              if (t.id === 'id-bright' && $('id-bright-val')) $('id-bright-val').textContent = t.value;
+              if (t.id === 'id-contrast' && $('id-contrast-val')) $('id-contrast-val').textContent = t.value;
+              if (t.id === 'id-gray' && $('id-gray-val')) $('id-gray-val').textContent = t.value;
+              renderIDSheet();
+            } else if (t.id === 'shop-scratchpad') {
+              state.scratchpad = t.value; saveState();
+            } else if (t.id === 'est-pages' || t.id === 'est-rate') {
+              const p = Math.max(0, Number($('est-pages')?.value) || 0);
+              const r = Math.max(0, Number($('est-rate')?.value) || 0);
+              if ($('est-total')) $('est-total').textContent = fmtPKR(p * r);
+            }
+          });
+
+          document.addEventListener('change', e => {
+            const t = e.target;
+            if (!t) return;
+            if (t.id === 'cv-tpl-cat') buildTemplateGallery();
+            else if (t.id === 'cv-font' || t.id === 'cv-photo-shape' || t.id === 'cv-photo-pos' || t.id === 'cv-watermark-toggle') renderCV();
+            else if (t.id === 'cv-photo-input' && t.files && t.files[0]) {
+              const reader = new FileReader();
+              reader.onload = ev => { cvPhotoDataUrl = ev.target.result; renderCV(); toast('Photo added to CV!'); };
+              reader.readAsDataURL(t.files[0]);
+            } else if (t.id === 'id-mode') {
+              const mode = t.value;
+              if ($('cnic-inputs')) $('cnic-inputs').style.display = mode === 'cnic' ? 'block' : 'none';
+              if ($('passport-inputs')) $('passport-inputs').style.display = mode === 'passport' ? 'block' : 'none';
+              renderIDSheet();
+            } else if (t.id === 'cnic-count' || t.id === 'passport-count' || t.id === 'id-guides-toggle') {
+              renderIDSheet();
+            } else if ((t.id === 'id-front-input' || t.id === 'id-back-input' || t.id === 'id-passport-input') && t.files && t.files[0]) {
+              const key = t.id === 'id-front-input' ? 'front' : (t.id === 'id-back-input' ? 'back' : 'passport');
+              const reader = new FileReader();
+              reader.onload = ev => { idImages[key] = ev.target.result; renderIDSheet(); };
+              reader.readAsDataURL(t.files[0]);
+            } else if (t.id === 'import-json-input' && t.files && t.files[0]) {
+              const reader = new FileReader();
+              reader.onload = ev => {
+                try {
+                  const parsed = JSON.parse(ev.target.result);
+                  if (parsed && Array.isArray(parsed.services)) {
+                    state = Object.assign({ watermark: true, lastBackupDate: '' }, parsed);
+                    saveState(); applyTheme(); applyLang(); applyWatermark(); renderBackupBanner();
+                    renderServices(); renderDashboard(); renderRoznamcha();
+                    if ($('shop-scratchpad')) $('shop-scratchpad').value = state.scratchpad || '';
+                    toast('Backup restored!');
+                  } else toast('Invalid backup file.');
+                } catch (_) { toast('Could not parse JSON.'); }
+              };
+              reader.readAsText(t.files[0]);
+            }
+          });
+
+          const dropzone = $('cv-photo-dropzone');
+          if (dropzone) {
+            dropzone.addEventListener('click', () => $('cv-photo-input')?.click());
+            ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.add('dragover'); }));
+            ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => { e.preventDefault(); dropzone.classList.remove('dragover'); }));
+            dropzone.addEventListener('drop', e => {
+              const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+              if (!f) return;
+              const reader = new FileReader();
+              reader.onload = ev => { cvPhotoDataUrl = ev.target.result; renderCV(); toast('Photo added to CV!'); };
+              reader.readAsDataURL(f);
+            });
+          }
+
+          window.addEventListener('resize', () => {
+            updateSheetScale('cv');
+            updateSheetScale('id');
+          });
+
+          renderServices();
+          renderCart();
+          renderDashboard();
+          renderRoznamcha();
+          renderColorSwatches();
+          buildTemplateGallery();
+          loadSampleCV();
+          renderIDSheet();
+          updateSheetScale('cv');
+          updateSheetScale('id');
+          if ($('shop-scratchpad')) $('shop-scratchpad').value = state.scratchpad || '';
+          runSelfTest();
+        } catch (err) {
+          toast('Startup error: ' + (err && err.message ? err.message : 'Unknown error'));
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
